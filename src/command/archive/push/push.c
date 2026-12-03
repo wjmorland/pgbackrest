@@ -866,7 +866,12 @@ cmdArchivePushAsync(void)
                     ProtocolParallel *const parallelExec = protocolParallelNew(
                         cfgOptionUInt64(cfgOptProtocolTimeout) / 2, archivePushAsyncCallback, &jobData);
 
-                    for (unsigned int processIdx = 1; processIdx <= cfgOptionUInt(cfgOptProcessMax); processIdx++)
+                    const unsigned int walRemaining = strLstSize(jobData.walFileList) - jobData.walFileIdx;
+                    const unsigned int jobMax = walRemaining < jobData.batchMax ? walRemaining : jobData.batchMax;
+                    const unsigned int processMax =
+                        cfgOptionUInt(cfgOptProcessMax) < jobMax ? cfgOptionUInt(cfgOptProcessMax) : jobMax;
+
+                    for (unsigned int processIdx = 1; processIdx <= processMax; processIdx++)
                         protocolParallelClientAdd(parallelExec, protocolLocalGet(protocolStorageTypeRepo, 0, processIdx));
 
                     // Process jobs

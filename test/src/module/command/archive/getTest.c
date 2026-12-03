@@ -230,7 +230,7 @@ testRun(void)
             .remove = true);
 
         // -------------------------------------------------------------------------------------------------------------------------
-        TEST_TITLE("single segment");
+        TEST_TITLE("single segment starting only one process");
 
         HRN_STORAGE_PUT_EMPTY(
             storageRepoWrite(), STORAGE_REPO_ARCHIVE "/10-1/000000010000000100000001-abcdabcdabcdabcdabcdabcdabcdabcdabcdabcd");
@@ -238,7 +238,14 @@ testRun(void)
         // There should be a temp file left over. Make sure it still exists to test that temp files are removed on retry.
         TEST_STORAGE_EXISTS(storageSpool(), STORAGE_SPOOL_ARCHIVE_IN "/000000010000000100000001.pgbackrest.tmp");
 
+        StringList *argListTemp = strLstDup(argList);
+        hrnCfgArgRawZ(argListTemp, cfgOptProcessMax, "4");
+        HRN_CFG_LOAD(cfgCmdArchiveGet, argListTemp, .role = cfgCmdRoleAsync);
+
+        const unsigned int localShimExecTotal = hrnProtocolLocalShimExecTotal();
+
         TEST_RESULT_VOID(cmdArchiveGetAsync(), "archive async");
+        TEST_RESULT_UINT(hrnProtocolLocalShimExecTotal() - localShimExecTotal, 1, "one local started");
 
         TEST_RESULT_LOG(
             "P00   INFO: get 1 WAL file(s) from archive: 000000010000000100000001\n"
