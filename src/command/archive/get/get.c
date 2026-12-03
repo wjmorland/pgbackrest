@@ -975,7 +975,11 @@ cmdArchiveGetAsync(void)
                 ProtocolParallel *const parallelExec = protocolParallelNew(
                     cfgOptionUInt64(cfgOptProtocolTimeout) / 2, archiveGetAsyncCallback, &jobData);
 
-                for (unsigned int processIdx = 1; processIdx <= cfgOptionUInt(cfgOptProcessMax); processIdx++)
+                const unsigned int processMax =
+                    cfgOptionUInt(cfgOptProcessMax) < lstSize(checkResult.archiveFileMapList) ?
+                        cfgOptionUInt(cfgOptProcessMax) : lstSize(checkResult.archiveFileMapList);
+
+                for (unsigned int processIdx = 1; processIdx <= processMax; processIdx++)
                     protocolParallelClientAdd(parallelExec, protocolLocalGet(protocolStorageTypeRepo, 0, processIdx));
 
                 // Process jobs

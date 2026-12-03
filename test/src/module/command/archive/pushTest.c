@@ -1017,7 +1017,7 @@ testRun(void)
             "P01 DETAIL: pushed WAL file '000000010000000100000002' to the archive");
 
         // -------------------------------------------------------------------------------------------------------------------------
-        TEST_TITLE("create and push WAL 3 to both repos");
+        TEST_TITLE("create and push WAL 3 to both repos starting only one process");
 
         // Create WAL 3 segment
         Buffer *walBuffer3 = bufNew((size_t)16 * 1024 * 1024);
@@ -1031,7 +1031,14 @@ testRun(void)
         // Create ready file
         HRN_STORAGE_PUT_EMPTY(storagePgWrite(), "pg_wal/archive_status/000000010000000100000003.ready");
 
+        argListTemp = strLstDup(argList);
+        hrnCfgArgRawZ(argListTemp, cfgOptProcessMax, "4");
+        HRN_CFG_LOAD(cfgCmdArchivePush, argListTemp, .role = cfgCmdRoleAsync);
+
+        const unsigned int localShimExecTotal = hrnProtocolLocalShimExecTotal();
+
         TEST_RESULT_VOID(cmdArchivePushAsync(), "push WAL segment");
+        TEST_RESULT_UINT(hrnProtocolLocalShimExecTotal() - localShimExecTotal, 1, "one local started");
         TEST_RESULT_LOG(
             "P00   INFO: push 1 WAL file(s) to archive: 000000010000000100000003\n"
             "P01 DETAIL: pushed WAL file '000000010000000100000003' to the archive");

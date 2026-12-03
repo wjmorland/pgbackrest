@@ -12,6 +12,9 @@ Functions
 void hrnProtocolLocalShimInstall(const List *const handlerList);
 void hrnProtocolLocalShimUninstall(void);
 
+// Total locals started by the local shim since it was installed
+unsigned int hrnProtocolLocalShimExecTotal(void);
+
 // Install/uninstall the shim that allows protocolRemoteGet() to start a remote in a forked process rather than being exec'd via
 // SSH. The benefits are the same as hrnProtocolLocalShimInstall().
 void hrnProtocolRemoteShimInstall(const List *const handlerList);

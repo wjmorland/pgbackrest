@@ -28,6 +28,7 @@ static struct
     // Local process shim
     bool localShim;
     const List *localHandlerList;
+    unsigned int localShimExecTotal;
 
     // Remote process shim
     bool remoteShim;
@@ -84,6 +85,9 @@ protocolLocalExec(
             FUNCTION_LOG_PARAM(UINT, hostIdx);
             FUNCTION_LOG_PARAM(UINT, processId);
         FUNCTION_LOG_END();
+
+        // Count locals started so tests can check how many were started
+        hrnProtocolStatic.localShimExecTotal++;
 
         // Create pipes to communicate with the subprocess. The names of the pipes are from the perspective of the parent process
         // since the child process will use them only briefly before exec'ing.
@@ -149,6 +153,13 @@ hrnProtocolLocalShimInstall(const List *const handlerList)
     hrnProtocolStatic.localHandlerList = handlerList;
 
     FUNCTION_HARNESS_RETURN_VOID();
+}
+
+/**********************************************************************************************************************************/
+unsigned int
+hrnProtocolLocalShimExecTotal(void)
+{
+    return hrnProtocolStatic.localShimExecTotal;
 }
 
 /**********************************************************************************************************************************/
